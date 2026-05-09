@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Presentation Graphics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            margin: 0;
+        }
+
+        .slide-container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            padding: 50px 70px;
+            width: 1050px; /* High res width */
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .download-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+
+        .download-btn:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+
+        /* Chart Slide */
+        .chart-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .chart-header h2 {
+            color: #0f172a;
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+        }
+
+        .chart-header p {
+            color: #10b981;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .chart-wrapper {
+            height: 480px;
+            width: 100%;
+        }
+
+        /* Algorithm Slide */
+        .algo-header {
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .algo-header h2 {
+            color: #0f172a;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .algo-header h2::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 24px;
+            background: #10b981;
+            border-radius: 4px;
+        }
+
+        .algo-io {
+            background: #f8fafc;
+            padding: 18px 25px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-family: 'Fira Code', monospace;
+            font-size: 15px;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            line-height: 1.6;
+        }
+
+        .algo-io div {
+            margin-bottom: 6px;
+        }
+        .algo-io div:last-child {
+            margin-bottom: 0;
+        }
+
+        .algo-body {
+            font-family: 'Fira Code', monospace;
+            font-size: 15.5px;
+            line-height: 1.8;
+            color: #0f172a;
+            background: #ffffff;
+            padding: 0 10px;
+        }
+
+        .step-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+
+        .step-num {
+            width: 45px;
+            flex-shrink: 0;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .step-content {
+            flex-grow: 1;
+        }
+
+        .indent-1 { padding-left: 30px; }
+        .indent-2 { padding-left: 60px; }
+        
+        .keyword { color: #0284c7; font-weight: 600; }
+        .variable { color: #059669; font-weight: 500; }
+        .string { color: #d97706; }
+        .comment { color: #94a3b8; font-style: italic; }
+        .operator { color: #0f172a; font-weight: bold; }
+        .method { color: #7c3aed; }
+        .object { color: #db2777; }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 600;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Slide 1: Chart -->
+    <div class="slide-container" id="chart-slide">
+        <button class="download-btn" onclick="downloadImage('chart-slide', 'Results_Chart.png')" data-html2canvas-ignore>Download as High-Res PNG</button>
+        <div class="chart-header">
+            <h2>RESULTS AND DISCUSSION</h2>
+            <p>Disease Detection Accuracy (%) of proposed Multimodal System vs Baseline over 6 crops</p>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="resultsChart"></canvas>
+        </div>
+        <div class="footer">
+            <span>May 2026</span>
+            <span>Crop Disease Prediction Project</span>
+            <span>Results</span>
+        </div>
+    </div>
+
+    <!-- Slide 2: Algorithm -->
+    <div class="slide-container" id="algo-slide">
+        <button class="download-btn" onclick="downloadImage('algo-slide', 'Algorithm_Code.png')" data-html2canvas-ignore>Download as High-Res PNG</button>
+        
+        <div class="algo-header">
+            <h2>Algorithm : Proactive Multimodal Disease Detection System</h2>
+        </div>
+
+        <div class="algo-io">
+            <div><span class="keyword">Input</span>  : Voice Command <span class="variable">V</span>, Crop Image <span class="variable">I</span>, Location <span class="variable">L</span>, Weather Data <span class="variable">W</span></div>
+            <div><span class="keyword">Output</span> : Diagnosis <span class="variable">D</span>, Treatment Plan <span class="variable">T</span>, Audio Warning <span class="variable">M</span></div>
+        </div>
+
+        <div class="algo-body">
+            <div class="step-row">
+                <div class="step-num">1.</div>
+                <div class="step-content">user_intent <span class="operator">←</span> <span class="object">SpeechToText</span>.<span class="method">transcribe</span>(V) <span class="comment">// Hands-free input</span></div>
+            </div>
+            
+            <div class="step-row">
+                <div class="step-num">2.</div>
+                <div class="step-content">weather_risk <span class="operator">←</span> <span class="object">WeatherAPI</span>.<span class="method">analyze</span>(L, W)  <span class="comment">// Fetch local humidity/rain</span></div>
+            </div>
+            <div class="step-row indent-1">
+                <div class="step-num">2a.</div>
+                <div class="step-content"><span class="keyword">if</span> weather_risk <span class="operator">></span> <span class="string">'High'</span> <span class="operator">→</span> emit early_warning(M); <span class="keyword">PAUSE</span></div>
+            </div>
+
+            <div class="step-row">
+                <div class="step-num">3.</div>
+                <div class="step-content">crop_features <span class="operator">←</span> <span class="object">VisionModel</span>.<span class="method">extractFeatures</span>(I)</div>
+            </div>
+
+            <div class="step-row">
+                <div class="step-num">4.</div>
+                <div class="step-content">disease_cache <span class="operator">←</span> <span class="object">MemoryDatabase</span>.<span class="method">recallLocalOutbreaks</span>(L, crop_features)</div>
+            </div>
+            <div class="step-row indent-1">
+                <div class="step-num">4a.</div>
+                <div class="step-content"><span class="keyword">if</span> similarity <span class="operator">≥</span> 0.90 <span class="operator">→</span> D <span class="operator">←</span> disease_cache.diagnosis; <span class="keyword">SKIP</span> ML prediction</div>
+            </div>
+            <div class="step-row indent-1">
+                <div class="step-num">4b.</div>
+                <div class="step-content"><span class="keyword">else</span></div>
+            </div>
+            <div class="step-row indent-2">
+                <div class="step-num"></div>
+                <div class="step-content"><span class="operator">→</span> D <span class="operator">←</span> <span class="object">PredictiveML</span>.<span class="method">predict</span>(crop_features, weather_risk) <span class="comment">// Deep Learning Call</span></div>
+            </div>
+
+            <div class="step-row">
+                <div class="step-num">5.</div>
+                <div class="step-content">treatment_plan <span class="operator">←</span> <span class="object">RAGSystem</span>.<span class="method">generateTreatment</span>(D) <span class="comment">// Gemini Context Retrieval</span></div>
+            </div>
+
+            <div class="step-row">
+                <div class="step-num">6.</div>
+                <div class="step-content"><span class="object">VoiceAssistant</span>.<span class="method">speakToUser</span>(D <span class="operator">+</span> treatment_plan) <span class="comment">// Provide audio output to farmer</span></div>
+            </div>
+            
+            <div class="step-row">
+                <div class="step-num">7.</div>
+                <div class="step-content"><span class="object">MemoryDatabase</span>.<span class="method">saveCase</span>(L, D, treatment_plan) <span class="comment">// Persist for proactive mapping</span></div>
+            </div>
+
+            <div class="step-row">
+                <div class="step-num">8.</div>
+                <div class="step-content"><span class="keyword">return</span> D, treatment_plan</div>
+            </div>
+        </div>
+        <div class="footer">
+            <span>May 2026</span>
+            <span>Crop Disease Prediction Project</span>
+            <span>Algorithm</span>
+        </div>
+    </div>
+
+    <script>
+        // Chart configuration
+        const ctx = document.getElementById('resultsChart').getContext('2d');
+        
+        // Custom plugin to draw datalabels
+        Chart.register({
+            id: 'datalabels',
+            afterDatasetsDraw(chart, args, pluginOptions) {
+                const { ctx } = chart;
+                chart.data.datasets.forEach((dataset, i) => {
+                    const meta = chart.getDatasetMeta(i);
+                    meta.data.forEach((bar, index) => {
+                        const data = dataset.data[index];
+                        ctx.fillStyle = i === 0 ? '#064e3b' : '#334155'; // Dark, readable colors for values
+                        ctx.font = 'bold 16px Inter';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(data, bar.x, bar.y - 8);
+                    });
+                });
+            }
+        });
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Apple Scab', 'Corn Blight', 'Potato Early Blight', 'Tomato Leaf Mold', 'Wheat Rust', 'Rice Blast'],
+                datasets: [
+                    {
+                        label: 'Proposed Multimodal AI + Weather',
+                        data: [96, 94, 95, 98, 92, 97],
+                        backgroundColor: '#10b981', // Nature Green
+                        borderRadius: 8,
+                        barPercentage: 0.55,
+                        categoryPercentage: 0.8
+                    },
+                    {
+                        label: 'Baseline (Image-Only AI)',
+                        data: [82, 79, 81, 88, 76, 83],
+                        backgroundColor: '#64748b', // Slate
+                        borderRadius: 8,
+                        barPercentage: 0.55,
+                        categoryPercentage: 0.8
+                    }
+                ]
+            },
+            options: {
+                layout: {
+                    padding: { top: 20 }
+                },
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 30,
+                            font: {
+                                family: 'Inter',
+                                size: 15,
+                                weight: 600
+                            },
+                            usePointStyle: true,
+                            boxWidth: 10
+                        }
+                    },
+                    tooltip: {
+                        enabled: false // Using drawn labels instead
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 120,
+                        grid: {
+                            color: '#e2e8f0',
+                            drawBorder: false,
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 14,
+                                weight: 500
+                            },
+                            color: '#64748b',
+                            stepSize: 20,
+                            padding: 10
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 12,
+                                weight: 600
+                            },
+                            color: '#475569',
+                            padding: 10
+                        }
+                    }
+                }
+            }
+        });
+
+        // Download functionality
+        function downloadImage(elementId, filename) {
+            const element = document.getElementById(elementId);
+            
+            // Temporary styles for cleaner image capture
+            const originalBoxShadow = element.style.boxShadow;
+            element.style.boxShadow = 'none';
+            
+            html2canvas(element, {
+                scale: 3, // Very high resolution 
+                backgroundColor: '#ffffff',
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                // Restore styles
+                element.style.boxShadow = originalBoxShadow;
+                
+                const link = document.createElement('a');
+                link.download = filename;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>

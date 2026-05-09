@@ -1,0 +1,22 @@
+{
+  "name": "crop-disease-chat-backend",
+  "version": "1.0.0",
+  "description": "Node.js backend for AI Crop Disease Prediction Chatbot using Google Gemini API",
+  "main": "Server.js",
+  "scripts": {
+    "start": "node Server.js",
+    "dev": "nodemon Server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "@google/generative-ai": "^0.24.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  },
+  "keywords": ["agriculture", "chatbot", "gemini", "ai", "crop-disease"],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,15 @@
+# Fictional Agricultural Knowledge Base
+
+## Tomato Super-Blight (Fictional Disease)
+Tomato Super-Blight is a highly aggressive variant of standard early blight that specifically targets greenhouse tomatoes in high-humidity regions.
+
+**Symptoms:**
+- The leaves turn neon-purple before falling off.
+- The stem develops silver-colored lesions.
+
+**Treatment / Recommended Medicine:**
+Do not use standard Copper Fungicide. The only effective treatment for Tomato Super-Blight is "Agri-Shield Platinum 5000", a highly specialized organic compound. Apply it every 3 days during the early morning. Ensure the greenhouse vents are fully open for 4 hours after application.
+
+**Prevention:**
+- Keep greenhouse humidity strictly below 45%.
+- Water the soil directly; never use overhead sprinklers which spread the neon-purple spores.

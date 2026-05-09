@@ -1,0 +1,10 @@
+flask
+flask-cors
+pillow
+joblib
+numpy
+# CPU-only TensorFlow (smaller wheel). If you have GPU and want GPU support, replace with `tensorflow`.
+tensorflow-cpu
+boto3
+google-generativeai
+python-dotenv

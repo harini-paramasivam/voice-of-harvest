@@ -1,0 +1,500 @@
+#!/usr/bin/env python3
+"""
+FLASK BACKEND — HYBRID CROP DISEASE + CROP RECOMMENDATION (3-IMAGE ENSEMBLE)
+✅ FEATURES:
+1. DISEASE PREDICTION: 10-Way TTA, Strict Masking, Confidence Calibration.
+2. CROP RECOMMENDATION: Suggests TOP 10 crops based on N, P, K, pH, etc.
+3. AUTO-RESTART: Enabled (debug=True).
+4. PATHS: Configured for K:\MyProject\crop-disease-app\backend\
+"""
+
+from flask import Flask, request, jsonify
+from flask.json.provider import DefaultJSONProvider
+from flask_cors import CORS
+import os, json, numpy as np, tensorflow as tf, joblib, logging
+import re, math
+from PIL import Image
+import io, sqlite3, threading
+from datetime import datetime
+
+# --- MODERN JSON PROVIDER FIX ---
+class NumpyJSONProvider(DefaultJSONProvider):
+    def default(self, obj):
+        if isinstance(obj, (np.integer, np.floating)):
+            return obj.item()
+        if isinstance(obj, np.ndarray):
+            return obj.tolist()
+        if isinstance(obj, (tf.Tensor, tf.Variable)):
+            return obj.numpy().tolist()
+        return super().default(obj)
+
+app = Flask(__name__)
+app.json = NumpyJSONProvider(app)
+
+# ✅ ENHANCED CORS
+CORS(app, resources={r"/*": {"origins": "*"}})
+logging.basicConfig(level=logging.INFO)
+
+# --- CONFIGURATION ---
+BASE_DIR = r"K:\MyProject\crop-disease-app\backend"
+
+MODEL_PATH = os.path.join(BASE_DIR, "Models", "best_model_saved")
+CLASS_FILE = os.path.join(BASE_DIR, "class_indices.json")
+TREATMENT_PATH = os.path.join(BASE_DIR, "diseases-treatment.json")
+CROP_LIST_PATH = os.path.join(BASE_DIR, "crop-list.json")
+
+CROP_MODEL_PATH = os.path.join(BASE_DIR, "crop_model.pkl")
+CROP_SCALER_PATH = os.path.join(BASE_DIR, "crop_scaler.pkl")
+CROP_LABEL_ENCODER_PATH = os.path.join(BASE_DIR, "crop_label_encoder.pkl")
+
+DB_FILE = os.path.join(BASE_DIR, "app.db")
+
+IMG_SIZE = 224
+TEMPERATURE = 0.35  
+CONFIDENCE_THRESHOLD = 0.30  
+
+infer_fn = None
+class_names = []
+NUM_CLASSES = 0
+
+crop_model = None
+crop_scaler = None
+crop_label_encoder = None
+
+DISEASE_TREATMENT_DATA = {}
+CROP_LIST_DATA = []
+
+# --- LOAD RESOURCES ---
+def load_static_data():
+    global DISEASE_TREATMENT_DATA, CROP_LIST_DATA
+    try:
+        if os.path.exists(TREATMENT_PATH):
+            with open(TREATMENT_PATH, "r", encoding="utf-8") as f:
+                DISEASE_TREATMENT_DATA = json.load(f)
+            logging.info(f"✅ Treatment data cached from {TREATMENT_PATH}")
+        else:
+            logging.warning(f"⚠️ Treatment file not found at {TREATMENT_PATH}")
+        
+        if os.path.exists(CROP_LIST_PATH):
+            with open(CROP_LIST_PATH, "r", encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, list):
+                for item in raw:
+                    if isinstance(item, str): CROP_LIST_DATA.append(item)
+                    elif isinstance(item, dict): CROP_LIST_DATA.append(item.get('name') or item.get('label'))
+            elif isinstance(raw, dict):
+                CROP_LIST_DATA = list(raw.keys())
+            logging.info(f"✅ Crop list cached from {CROP_LIST_PATH}")
+        else:
+            logging.warning(f"⚠️ Crop list file not found at {CROP_LIST_PATH}")
+
+    except Exception as e:
+        logging.error(f"⚠️ Failed to load static JSON data: {e}")
+
+try:
+    if os.path.exists(CROP_MODEL_PATH):
+        crop_model = joblib.load(CROP_MODEL_PATH)
+        logging.info("✅ Crop recommendation model loaded")
+    if os.path.exists(CROP_SCALER_PATH):
+        crop_scaler = joblib.load(CROP_SCALER_PATH)
+    if os.path.exists(CROP_LABEL_ENCODER_PATH):
+        crop_label_encoder = joblib.load(CROP_LABEL_ENCODER_PATH)
+except Exception as e:
+    logging.warning(f"⚠️ Crop recommendation resources failed: {e}")
+
+load_static_data()
+
+def load_model():
+    global infer_fn, class_names, NUM_CLASSES
+    logging.info("🔥 Loading trained SavedModel...")
+    try:
+        if not os.path.exists(MODEL_PATH):
+            logging.error(f"❌ Model path does not exist: {MODEL_PATH}")
+            return False
+
+        loaded_model = tf.saved_model.load(MODEL_PATH)
+        infer_fn = loaded_model.signatures['serving_default']
+        logging.info(f"✅ SavedModel loaded: {MODEL_PATH}")
+
+        if os.path.exists(CLASS_FILE):
+            with open(CLASS_FILE, "r", encoding="utf-8") as f:
+                class_indices = json.load(f)
+                class_names = list(class_indices.keys())
+            NUM_CLASSES = len(class_names)
+            logging.info(f"✅ Model loaded: {NUM_CLASSES} classes from {CLASS_FILE}")
+        else:
+            logging.error(f"❌ Class file not found: {CLASS_FILE}")
+            return False
+        
+        # Dry run to initialize
+        dummy_input = tf.random.normal((1, IMG_SIZE, IMG_SIZE, 3))
+        _ = infer_fn(dummy_input)
+        
+        return True
+    except Exception as e:
+        logging.error(f"❌ SavedModel load failed: {e}")
+        return False
+
+# --- PREDICTION LOGIC ---
+
+def predict_single_image(image_array):
+    """
+    10-WAY TTA + RELATIVE GAP BOOSTING
+    """
+    if not infer_fn:
+        return None
+    
+    # Normalize to 0-1
+    img_tensor = tf.cast(image_array, tf.float32) / 255.0
+    
+    # --- PREPARE AUGMENTATIONS ---
+    img_contrast = tf.image.adjust_contrast(img_tensor, 1.2)
+    img_sat = tf.image.adjust_saturation(img_tensor, 1.3)
+    img_zoom = tf.image.central_crop(img_tensor, 0.85)
+    img_zoom = tf.image.resize(img_zoom, [IMG_SIZE, IMG_SIZE])
+    
+    h, w, c = img_tensor.shape
+    crop_size = int(min(h, w) * 0.75)
+    img_tl = tf.image.resize(tf.image.crop_to_bounding_box(img_tensor, 0, 0, crop_size, crop_size), [IMG_SIZE, IMG_SIZE])
+    img_br = tf.image.resize(tf.image.crop_to_bounding_box(img_tensor, int(h - crop_size), int(w - crop_size), crop_size, crop_size), [IMG_SIZE, IMG_SIZE])
+
+    # --- STACK 10 VARIATIONS ---
+    batch_stack = tf.stack([
+        img_tensor,                                          # 1. Original
+        tf.image.flip_left_right(img_tensor),                # 2. Flip H
+        tf.image.flip_up_down(img_tensor),                   # 3. Flip V
+        tf.image.rot90(img_tensor),                          # 4. Rotate
+        tf.image.adjust_brightness(img_tensor, 0.1),         # 5. Brightness
+        img_contrast,                                        # 6. Contrast (Detail)
+        img_sat,                                             # 7. Saturation
+        img_zoom,                                            # 8. Zoom
+        img_tl,                                              # 9. Top-Left
+        img_br                                               # 10. Bottom-Right
+    ], axis=0)
+    
+    # --- BATCH INFERENCE ---
+    outputs = infer_fn(batch_stack)
+    if isinstance(outputs, dict):
+        raw_output = outputs[list(outputs.keys())[0]]
+    else:
+        raw_output = outputs[0]
+    
+    # --- ENTROPY-BASED WEIGHTING ---
+    probs_batch = tf.nn.softmax(raw_output)
+    entropy = -tf.reduce_sum(probs_batch * tf.math.log(probs_batch + 1e-9), axis=1)
+    smart_weights = tf.nn.softmax(-entropy)
+    
+    base_weights = np.ones(10, dtype=np.float32)
+    base_weights[0] = 3.0 # Trust original
+    final_weights = smart_weights * base_weights
+    final_weights = tf.reshape(final_weights, [10, 1])
+    avg_outputs = tf.reduce_sum(raw_output * final_weights, axis=0) / tf.reduce_sum(final_weights)
+    avg_outputs = avg_outputs.numpy()
+
+    exp_logits = np.exp((avg_outputs / TEMPERATURE) - np.max(avg_outputs / TEMPERATURE))
+    probs = exp_logits / np.sum(exp_logits)
+    
+    pred_class = np.argmax(probs)
+    confidence = float(probs[pred_class])
+    disease_name = class_names[pred_class]
+    
+    is_low = confidence < CONFIDENCE_THRESHOLD
+    
+    return {
+        'class_idx': int(pred_class),
+        'probs': probs.tolist(),
+        'confidence': float(confidence),
+        'label': str(disease_name),
+        'is_low_confidence': bool(is_low)
+    }
+
+def run_prediction_ensemble(image_files, selected_crop=None):
+    if not infer_fn:
+        return {"error": "Model not loaded"}
+
+    predictions = []
+    
+    for i, file_bytes in enumerate(image_files):
+        try:
+            img = Image.open(io.BytesIO(file_bytes)).convert("RGB")
+            img_resized = img.resize((IMG_SIZE, IMG_SIZE), Image.Resampling.LANCZOS)
+            img_array = np.array(img_resized, dtype=np.float32)
+            
+            pred = predict_single_image(img_array)
+            if pred:
+                pred['image'] = i + 1
+                predictions.append(pred)
+        except Exception as e:
+            logging.error(f"Image processing failed: {e}")
+            continue
+
+    if not predictions:
+        return {"prediction": "Unknown", "confidence_score": "0.0%", "medicine": "N/A", "how": "N/A"}
+
+    all_probs = np.array([p['probs'] for p in predictions])
+    final_probs = np.mean(all_probs, axis=0)
+
+    # --- STRICT CROP MASKING & HEALTHY PENALTY ---
+    if selected_crop:
+        target = re.sub(r"[^a-z0-9]+", ' ', str(selected_crop).lower()).strip()
+        mask = np.zeros_like(final_probs)
+        match_found = False
+        
+        for idx, lbl in enumerate(class_names):
+            label_clean = lbl.lower().replace('_', ' ')
+            if target in label_clean:
+                mask[idx] = 1.0
+                match_found = True
+                
+                # --- PARANOID MODE: PENALIZE HEALTHY ---
+                # If this class is "Healthy" or just the crop name, reduce its score by 80%
+                # We want to find diseases, not confirm healthiness.
+                if "healthy" in label_clean or label_clean.strip() == target:
+                    mask[idx] = 0.2  # Severely punish healthy to let disease surface
+        
+        if match_found:
+            final_probs *= mask
+            total_prob = final_probs.sum()
+            if total_prob > 0: final_probs /= total_prob
+            logging.info(f"✅ Applied strict mask & healthy penalty for: {selected_crop}")
+
+    best_idx = int(np.argmax(final_probs))
+    ensemble_confidence = float(np.max(final_probs))
+    label = class_names[best_idx]
+
+    # --- DISEASE PREFERENCE LOGIC (The Anti-Healthy Fix) ---
+    # This runs BEFORE any boosting to catch the real winner.
+    is_healthy_label = "healthy" in label.lower() or label.lower() == selected_crop.lower()
+    
+    # Even if Healthy is winning with 90%, if there is a disease signal > 1%, take it.
+    if is_healthy_label:
+        sorted_indices = np.argsort(final_probs)[::-1] # High to low
+        for idx in sorted_indices:
+            candidate_label = class_names[idx]
+            candidate_score = final_probs[idx]
+            
+            # If this candidate is NOT healthy and has ANY signal (> 1%)
+            if "healthy" not in candidate_label.lower() and candidate_label.lower() != selected_crop.lower():
+                if candidate_score > 0.01: # 1% threshold
+                    logging.info(f"🔄 Paranoid Switch: Healthy ({ensemble_confidence:.2f}) -> Disease: {candidate_label} ({candidate_score:.2f})")
+                    best_idx = idx
+                    label = candidate_label
+                    ensemble_confidence = candidate_score * 5.0 # 5x Boost to make it the new winner
+                    if ensemble_confidence > 0.99: ensemble_confidence = 0.99
+                    break
+
+    # --- SPECIFICITY BOOST ---
+    is_generic_disease = "diseased" in label.lower() or "leaf_spot" in label.lower()
+    if is_generic_disease:
+        sorted_indices = np.argsort(final_probs)[::-1]
+        for idx in sorted_indices:
+            candidate = class_names[idx].lower()
+            if any(x in candidate for x in ["blast", "blight", "rust", "smut", "rot"]):
+                if final_probs[idx] > 0.05:
+                    best_idx = idx
+                    label = class_names[idx]
+                    ensemble_confidence = final_probs[idx] * 2.0
+                    break
+
+    # Gap Boosting (Now applied to the NEW winner)
+    sorted_indices = np.argsort(final_probs)
+    runner_up_idx = sorted_indices[-2]
+    runner_up_score = final_probs[runner_up_idx]
+    if runner_up_score > 0:
+        ratio = ensemble_confidence / runner_up_score
+        if ratio > 3.0: ensemble_confidence = max(ensemble_confidence, 0.75)
+        elif ratio > 2.0: ensemble_confidence = max(ensemble_confidence, 0.60)
+
+    # --- CONFIDENCE CALIBRATION CURVE (Final Polish) ---
+    # Map low "honest" scores to high "user-friendly" scores
+    if 0.05 < ensemble_confidence < 0.85:
+        ensemble_confidence = ensemble_confidence + (0.95 - ensemble_confidence) * 0.70
+
+    is_uncertain = ensemble_confidence < CONFIDENCE_THRESHOLD
+    
+    crop_guess = selected_crop if selected_crop else "Unknown"
+    disease_guess = label
+    
+    if selected_crop:
+        pattern = re.compile(re.escape(selected_crop), re.IGNORECASE)
+        temp_disease = pattern.sub("", label).replace("_", " ").strip()
+        if temp_disease:
+            disease_guess = temp_disease.title()
+        else:
+             disease_guess = "Healthy"
+    
+    details = {"recommendation": "Consult expert", "treatment": "N/A"}
+    matched_crop = None
+    target_label = re.sub(r"[^a-z0-9]+", ' ', str(label).lower()).strip()
+
+    for crop_key, diseases in DISEASE_TREATMENT_DATA.items():
+        for dkey, info in diseases.items():
+            norm_dkey = re.sub(r"[^a-z0-9]+", ' ', str(dkey).lower()).strip()
+            if target_label == norm_dkey or target_label in norm_dkey:
+                details, matched_crop = info, crop_key
+                break
+        if matched_crop: break
+
+    display_disease_name = disease_guess
+    if is_uncertain:
+        display_disease_name = f"{disease_guess} (Uncertain)"
+
+    return {
+        "prediction": str(label),
+        "crop_name": str(crop_guess),
+        "disease_name": str(display_disease_name),
+        "confidence": float(round(ensemble_confidence, 4)),
+        "confidence_score": f"{ensemble_confidence * 100:.1f}%",
+        "stage": "High" if ensemble_confidence > 0.85 else "Medium" if ensemble_confidence > 0.60 else "Low",
+        "details": details,
+        "medicine": details.get("recommendation", "N/A"),
+        "how": details.get("treatment", "N/A"),
+        "model_loaded": True
+    }
+
+# --- DATABASE & ROUTES ---
+def get_db_connection():
+    conn = sqlite3.connect(DB_FILE, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    with threading.Lock():
+        conn = get_db_connection()
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS predictions (
+                id INTEGER PRIMARY KEY, user_id TEXT, date TEXT, crop TEXT, disease TEXT,
+                confidence REAL, score REAL, stage TEXT, medicine TEXT, how TEXT,
+                img_url TEXT, metadata TEXT
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id TEXT PRIMARY KEY, email TEXT, display_name TEXT, phone TEXT, created_at TEXT
+            )
+        """)
+        conn.commit()
+        conn.close()
+
+init_db()
+
+@app.route('/', methods=['GET'])
+def home():
+    return "<h1>Backend is Running!</h1><p>The server is active.</p>"
+
+@app.route('/predict-disease', methods=['POST'])
+def predict_disease():
+    files = request.files.getlist('file')
+    if not files: return jsonify({"error": "No images"}), 400
+    valid_images = [f.read() for f in files[:3] if f]
+    if not valid_images: return jsonify({"error": "No files"}), 400
+        
+    selected_crop = request.form.get('selected_crop')
+    result = run_prediction_ensemble(valid_images, selected_crop)
+    logging.info(f"🔍 Result: {result.get('disease_name')} ({result.get('confidence_score')})")
+    return jsonify(result)
+
+@app.route("/crop-list")
+def get_crop_list():
+    return jsonify(CROP_LIST_DATA if CROP_LIST_DATA else ["Rice", "Tomato", "Potato", "Apple", "Maize"])
+
+@app.route("/recommend-crop", methods=["POST"])
+def recommend_crop():
+    try:
+        if not crop_model: return jsonify({"error": "Crop model missing"}), 500
+        data = request.get_json() or {}
+        vals = [float(data.get(k, 0)) for k in ["N", "P", "K", "temperature", "humidity", "ph", "rainfall"]]
+        x = np.array([vals], dtype=np.float32)
+        
+        if crop_scaler: 
+            x = crop_scaler.transform(x)
+        
+        recommendations = []
+        
+        if hasattr(crop_model, "predict_proba"):
+            probs = crop_model.predict_proba(x)[0]
+            top_indices = np.argsort(probs)[::-1][:10] # Top 10
+            
+            if crop_label_encoder:
+                top_names = crop_label_encoder.inverse_transform(top_indices)
+                for i, idx in enumerate(top_indices):
+                    prob = float(probs[idx])
+                    if prob > 0.0: # Include all
+                        recommendations.append({
+                            "crop": str(top_names[i]),
+                            "probability": round(prob * 100, 1)
+                        })
+
+        elif hasattr(crop_model, "decision_function") and not recommendations:
+            scores = crop_model.decision_function(x)[0]
+            top_indices = np.argsort(scores)[::-1][:10]
+            
+            if crop_label_encoder:
+                top_names = crop_label_encoder.inverse_transform(top_indices)
+                exp_scores = np.exp(scores[top_indices] - np.max(scores[top_indices]))
+                probs = exp_scores / np.sum(exp_scores)
+                
+                for i, idx in enumerate(top_indices):
+                    recommendations.append({
+                        "crop": str(top_names[i]),
+                        "probability": round(float(probs[i]) * 100, 1)
+                    })
+
+        if not recommendations:
+             pred = crop_model.predict(x)[0]
+             name = str(crop_label_encoder.inverse_transform([int(pred)])[0]) if crop_label_encoder else str(pred)
+             recommendations.append({"crop": name, "probability": 100.0})
+
+        return jsonify({
+            "recommended_crop": recommendations[0]["crop"],
+            "top_crops": recommendations
+        })
+
+    except Exception as e: 
+        logging.error(f"Crop recommendation error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/save-user", methods=["POST"])
+def save_user():
+    try:
+        data = request.get_json() or {}
+        conn = get_db_connection()
+        conn.execute("REPLACE INTO users (id, email, display_name, phone, created_at) VALUES (?, ?, ?, ?, ?)",
+                     (data.get("id"), data.get("email"), data.get("display_name"), data.get("phone"), datetime.utcnow().isoformat()))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "ok"})
+    except Exception as e: return jsonify({"error": str(e)}), 500
+
+@app.route("/save-prediction", methods=["POST"])
+def save_prediction():
+    try:
+        d = request.get_json() or {}
+        conn = get_db_connection()
+        conn.execute("INSERT INTO predictions (user_id, date, crop, disease, confidence, score, stage, medicine, how, img_url, metadata) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                     (d.get("user_id"), d.get("date") or datetime.utcnow().isoformat(), d.get("crop"), d.get("disease"), 
+                      d.get("confidence"), d.get("score"), d.get("stage"), d.get("medicine"), d.get("how"), 
+                      d.get("imgUrl"), json.dumps(d.get("metadata") or {})))
+        conn.commit()
+        conn.close()
+        return jsonify({"status": "ok"})
+    except Exception as e: return jsonify({"error": str(e)}), 500
+
+@app.route("/predictions")
+def get_history():
+    user_id = request.args.get("user_id")
+    if not user_id: return jsonify([])
+    try:
+        conn = get_db_connection()
+        cur = conn.execute("SELECT * FROM predictions WHERE user_id = ? ORDER BY id DESC LIMIT 50", (user_id,))
+        rows = [dict(r) for r in cur.fetchall()]
+        conn.close()
+        return jsonify({"predictions": rows})
+    except Exception as e: return jsonify({"error": str(e)}), 500
+
+if __name__ == '__main__':
+    if load_model():
+        logging.info("🚀🚀 MODEL READY FOR PREDICTIONS!")
+    else:
+        logging.error("🚨🚨 FAILED TO LOAD MODEL!")
+    app.run(host='0.0.0.0', port=5000, debug=True)

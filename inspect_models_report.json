@@ -1,0 +1,240 @@
+{
+  "tensorflow_version": "2.12.0",
+  "checked": 12,
+  "results": [
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\high_accuracy_model.keras",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 808, in load_weights_from_hdf5_group\n    raise ValueError(\nValueError: Layer count mismatch when loading weights from file. Model expected 237 layers, found 0 saved layers.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\New_Training_Results\\Models\\high_accuracy_model.keras\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\best_model_saved",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\saved_model\\load.py\", line 223, in _read_legacy_metadata\n    raise ValueError(\nValueError: Unable to create a Keras model from SavedModel at K:\\Project\\New_Training_Results\\Models\\best_model_saved. This SavedModel was exported with `tf.saved_model.save`, and lacks the Keras metadata file. Please save your Keras model by calling `model.save` or `tf.keras.models.save_model`. Note that you can still load this SavedModel with `tf.saved_model.load`.\n",
+      "saved_model_load_ok": true,
+      "saved_model_info": {
+        "loaded": true,
+        "type": "saved_model",
+        "obj_type": "<class 'tensorflow.python.saved_model.load.Loader._recreate_base_user_object.<locals>._UserObject'>",
+        "signatures": null,
+        "callable": true
+      },
+      "saved_model_traceback": null,
+      "signature_test": {
+        "callable": true,
+        "signature_used": "__call__ (loaded)",
+        "test_results": [
+          {
+            "shape": [
+              1,
+              224,
+              224,
+              3
+            ],
+            "mode": "positional",
+            "ok": true,
+            "out_type": "<class 'tensorflow.python.framework.ops.EagerTensor'>"
+          },
+          {
+            "shape": [
+              1,
+              256,
+              256,
+              3
+            ],
+            "mode": "both_failed",
+            "ok": false,
+            "error": "ValueError(\"Could not find matching concrete function to call loaded from the SavedModel. Got:\\n  Positional arguments (3 total):\\n    * <tf.Tensor 'inputs:0' shape=(1, 256, 256, 3) dtype=float32>\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\n Expected these arguments to match one of the following 4 option(s):\\n\\nOption 1:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='hybrid_input')\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\nOption 2:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='inputs')\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\nOption 3:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='inputs')\\n    * True\\n    * None\\n  Keyword arguments: {}\\n\\nOption 4:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='hybrid_input')\\n    * True\\n    * None\\n  Keyword arguments: {}\")"
+          }
+        ]
+      },
+      "status": "saved_model_callable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\final_model_saved",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\saved_model\\load.py\", line 223, in _read_legacy_metadata\n    raise ValueError(\nValueError: Unable to create a Keras model from SavedModel at K:\\Project\\New_Training_Results\\Models\\final_model_saved. This SavedModel was exported with `tf.saved_model.save`, and lacks the Keras metadata file. Please save your Keras model by calling `model.save` or `tf.keras.models.save_model`. Note that you can still load this SavedModel with `tf.saved_model.load`.\n",
+      "saved_model_load_ok": true,
+      "saved_model_info": {
+        "loaded": true,
+        "type": "saved_model",
+        "obj_type": "<class 'tensorflow.python.saved_model.load.Loader._recreate_base_user_object.<locals>._UserObject'>",
+        "signatures": null,
+        "callable": true
+      },
+      "saved_model_traceback": null,
+      "signature_test": {
+        "callable": true,
+        "signature_used": "__call__ (loaded)",
+        "test_results": [
+          {
+            "shape": [
+              1,
+              224,
+              224,
+              3
+            ],
+            "mode": "positional",
+            "ok": true,
+            "out_type": "<class 'tensorflow.python.framework.ops.EagerTensor'>"
+          },
+          {
+            "shape": [
+              1,
+              256,
+              256,
+              3
+            ],
+            "mode": "both_failed",
+            "ok": false,
+            "error": "ValueError(\"Could not find matching concrete function to call loaded from the SavedModel. Got:\\n  Positional arguments (3 total):\\n    * <tf.Tensor 'inputs:0' shape=(1, 256, 256, 3) dtype=float32>\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\n Expected these arguments to match one of the following 4 option(s):\\n\\nOption 1:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='hybrid_input')\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\nOption 2:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='inputs')\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\nOption 3:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='inputs')\\n    * True\\n    * None\\n  Keyword arguments: {}\\n\\nOption 4:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='hybrid_input')\\n    * True\\n    * None\\n  Keyword arguments: {}\")"
+          }
+        ]
+      },
+      "status": "saved_model_callable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\high_accuracy_model_saved",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\saved_model\\load.py\", line 223, in _read_legacy_metadata\n    raise ValueError(\nValueError: Unable to create a Keras model from SavedModel at K:\\Project\\New_Training_Results\\Models\\high_accuracy_model_saved. This SavedModel was exported with `tf.saved_model.save`, and lacks the Keras metadata file. Please save your Keras model by calling `model.save` or `tf.keras.models.save_model`. Note that you can still load this SavedModel with `tf.saved_model.load`.\n",
+      "saved_model_load_ok": true,
+      "saved_model_info": {
+        "loaded": true,
+        "type": "saved_model",
+        "obj_type": "<class 'tensorflow.python.saved_model.load.Loader._recreate_base_user_object.<locals>._UserObject'>",
+        "signatures": null,
+        "callable": true
+      },
+      "saved_model_traceback": null,
+      "signature_test": {
+        "callable": true,
+        "signature_used": "__call__ (loaded)",
+        "test_results": [
+          {
+            "shape": [
+              1,
+              224,
+              224,
+              3
+            ],
+            "mode": "positional",
+            "ok": true,
+            "out_type": "<class 'tensorflow.python.framework.ops.EagerTensor'>"
+          },
+          {
+            "shape": [
+              1,
+              256,
+              256,
+              3
+            ],
+            "mode": "both_failed",
+            "ok": false,
+            "error": "ValueError(\"Could not find matching concrete function to call loaded from the SavedModel. Got:\\n  Positional arguments (3 total):\\n    * <tf.Tensor 'inputs:0' shape=(1, 256, 256, 3) dtype=float32>\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\n Expected these arguments to match one of the following 4 option(s):\\n\\nOption 1:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='hybrid_input')\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\nOption 2:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='inputs')\\n    * False\\n    * None\\n  Keyword arguments: {}\\n\\nOption 3:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='inputs')\\n    * True\\n    * None\\n  Keyword arguments: {}\\n\\nOption 4:\\n  Positional arguments (3 total):\\n    * TensorSpec(shape=(None, 224, 224, 3), dtype=tf.float32, name='hybrid_input')\\n    * True\\n    * None\\n  Keyword arguments: {}\")"
+          }
+        ]
+      },
+      "status": "saved_model_callable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\best_model.architecture.json",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\h5py\\_hl\\files.py\", line 564, in __init__\n    fid = make_fid(name, mode, userblock_size, fapl, fcpl, swmr=swmr)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\h5py\\_hl\\files.py\", line 238, in make_fid\n    fid = h5f.open(name, flags, fapl=fapl)\n  File \"h5py/_objects.pyx\", line 56, in h5py._objects.with_phil.wrapper\n  File \"h5py/_objects.pyx\", line 57, in h5py._objects.with_phil.wrapper\n  File \"h5py/h5f.pyx\", line 102, in h5py.h5f.open\nOSError: Unable to synchronously open file (file signature not found)\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\New_Training_Results\\Models\\best_model.architecture.json\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\best_model.h5",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 808, in load_weights_from_hdf5_group\n    raise ValueError(\nValueError: Layer count mismatch when loading weights from file. Model expected 237 layers, found 0 saved layers.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\New_Training_Results\\Models\\best_model.h5\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\best_model.keras",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 808, in load_weights_from_hdf5_group\n    raise ValueError(\nValueError: Layer count mismatch when loading weights from file. Model expected 237 layers, found 0 saved layers.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\New_Training_Results\\Models\\best_model.keras\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\best_model.weights.h5",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 186, in load_model_from_hdf5\n    raise ValueError(\nValueError: No model config found in the file at <tensorflow.python.platform.gfile.GFile object at 0x000002602608EDD0>.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\New_Training_Results\\Models\\best_model.weights.h5\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\New_Training_Results\\Models\\\\class_indices.json",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\h5py\\_hl\\files.py\", line 564, in __init__\n    fid = make_fid(name, mode, userblock_size, fapl, fcpl, swmr=swmr)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\h5py\\_hl\\files.py\", line 238, in make_fid\n    fid = h5f.open(name, flags, fapl=fapl)\n  File \"h5py/_objects.pyx\", line 56, in h5py._objects.with_phil.wrapper\n  File \"h5py/_objects.pyx\", line 57, in h5py._objects.with_phil.wrapper\n  File \"h5py/h5f.pyx\", line 102, in h5py.h5f.open\nOSError: Unable to synchronously open file (file signature not found)\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\New_Training_Results\\Models\\\\class_indices.json\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\\\New_Training_Results\\\\Models\\\\final_model.h5",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 808, in load_weights_from_hdf5_group\n    raise ValueError(\nValueError: Layer count mismatch when loading weights from file. Model expected 237 layers, found 0 saved layers.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\\\New_Training_Results\\\\Models\\\\final_model.h5\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\\\New_Training_Results\\\\Models\\\\final_model.keras",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 808, in load_weights_from_hdf5_group\n    raise ValueError(\nValueError: Layer count mismatch when loading weights from file. Model expected 237 layers, found 0 saved layers.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\\\New_Training_Results\\\\Models\\\\final_model.keras\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    },
+    {
+      "path": "K:\\Project\\\\New_Training_Results\\\\Models\\\\high_accuracy_model.h5",
+      "exists": true,
+      "keras_load_ok": false,
+      "keras_info": null,
+      "keras_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 28, in try_keras_load\n    m = tf.keras.models.load_model(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\saving_api.py\", line 212, in load_model\n    return legacy_sm_saving_lib.load_model(\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\utils\\traceback_utils.py\", line 70, in error_handler\n    raise e.with_traceback(filtered_tb) from None\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\keras\\saving\\legacy\\hdf5_format.py\", line 808, in load_weights_from_hdf5_group\n    raise ValueError(\nValueError: Layer count mismatch when loading weights from file. Model expected 237 layers, found 0 saved layers.\n",
+      "saved_model_load_ok": false,
+      "saved_model_info": null,
+      "saved_model_traceback": "Traceback (most recent call last):\n  File \"K:\\MyProject\\crop-disease-app\\tools\\inspect_models_batch.py\", line 44, in try_saved_model_load\n    loaded = tf.saved_model.load(p)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 836, in load\n    result = load_partial(export_dir, None, tags, options)[\"root\"]\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\load.py\", line 941, in load_partial\n    loader_impl.parse_saved_model_with_debug_info(export_dir))\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 58, in parse_saved_model_with_debug_info\n    saved_model = parse_saved_model(export_dir)\n  File \"C:\\Users\\KATHIR ESWAR LKM\\AppData\\Roaming\\Python\\Python310\\site-packages\\tensorflow\\python\\saved_model\\loader_impl.py\", line 116, in parse_saved_model\n    raise IOError(\nOSError: SavedModel file does not exist at: K:\\Project\\\\New_Training_Results\\\\Models\\\\high_accuracy_model.h5\\{saved_model.pbtxt|saved_model.pb}\n",
+      "status": "unloadable"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+body {
+  background: #f0fff0;
+  font-family: 'Segoe UI', sans-serif;
+  
+  overflow-x: hidden !important;
+
+
+}
+form {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  padding: 24px;
+  margin-top: 40px;
+}
+button {
+  background: #3aa227ff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 24px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+button:hover {
+  background: #3aa227ff;
+}
+h1, h2, h3 {
+  color: #3aa227ff;
+}
